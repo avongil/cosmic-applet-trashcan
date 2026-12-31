@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
 Name=Trash Can
-Comment=Shows whether the trash is empty; click to open it
+Comment=Shows whether the trash is empty; click to open, right-click to empty
 Exec=cosmic-applet-trashcan
 Icon=user-trash
 Terminal=false

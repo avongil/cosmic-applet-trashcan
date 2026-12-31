@@ -5,8 +5,23 @@ A panel or dock applet for the COSMIC desktop, like the one in XFCE.
 - The icon shows whether the trash is **empty or full**
 - **Hover** for the number of items
 - **Click** to open the trash in COSMIC Files
+- **Right-click** for **Empty trash** and **Shred files**; both ask first
 
-It never deletes anything: you empty the trash in the file manager. It counts your home trash plus the hidden `.Trash-1000` folder each local drive keeps for its own deleted files, and checks every 3 seconds. There are no settings.
+It counts your home trash plus the hidden `.Trash-1000` folder each local drive keeps for its own deleted files, and checks every 3 seconds. There are no settings.
+
+## Emptying and shredding
+
+Both are permanent. They remove exactly what was in the trash when the question appeared; anything added after that stays.
+
+**Shred** overwrites each file with random data, then zeros, before deleting it (`shred -f -z -n 1`). It only means something on drives that overwrite in place, such as a hard disk with ext4.
+
+- **ZFS, btrfs and bcachefs** write changes to a new place, so the old data can stay on the drive. The applet says so before shredding.
+- **SSDs and USB sticks** can also keep old copies internally.
+- Snapshots, backups and synced copies (such as Nextcloud) aren't touched.
+
+For real secrecy, use an encrypted drive.
+
+Symlinks are removed, never followed. A file that has another hard link outside the trash is deleted but not overwritten, because overwriting would destroy the other copy too.
 
 ## Install
 
@@ -29,8 +44,8 @@ To remove it, take it off the panel and run `./install.sh remove`.
 
 ## How it works
 
-`src/mounts.rs` finds the local drives and `src/main.rs` does the rest. `Cargo.lock` pins the toolkit commit used by COSMIC 1.12.0.
+`src/mounts.rs` finds the local drives, `src/trash.rs` lists and removes items, and `src/main.rs` draws the icon and menu. Run the tests with `cargo test --locked`. `Cargo.lock` pins the toolkit commit used by COSMIC 1.12.0.
 
-It doesn't use the network or write any files. The only program it runs is `cosmic-files --trash`.
+It doesn't use the network. The only programs it runs are `cosmic-files --trash` and `shred`.
 
 License: GPL-3.0, same as System76's own applets. Written with Claude Code, December 2026.
